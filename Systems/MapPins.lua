@@ -27,6 +27,19 @@ local SHOW_WORLD = HBD_PINS_WORLDMAP_SHOW_WORLD or 3
 local pool = {}     -- every pin frame made, reused
 local used = 0
 
+-- The map layer the pins go on. The library's default (PIN_FRAME_LEVEL_AREA_POI) is under
+-- OpenMap's stitched art, so out of a fight the pins sat hidden behind the map (in a fight
+-- OpenMap's own view lifts every library icon, so they showed only then). With OpenMap, its
+-- icon layer (over all of its art); without it, the library's default.
+local OPENMAP_LEVEL = "PIN_FRAME_LEVEL_OPENMAP_ICONS"
+local function pinLevel()
+    local fl = WorldMapFrame and WorldMapFrame.GetPinFrameLevelsManager and WorldMapFrame:GetPinFrameLevelsManager()
+    if not fl or not fl.GetValidFrameLevel then return nil end
+    local ok, level = pcall(fl.GetValidFrameLevel, fl, OPENMAP_LEVEL)
+    if ok and type(level) == "number" then return OPENMAP_LEVEL end
+end
+local placedLevel           -- the layer the pins were last handed over with (nil = not yet)
+
 -- ---------------------------------------------------------------------------------------
 -- Pin
 
@@ -129,6 +142,8 @@ function ns:RefreshMapPins()
         pool[i].book, pool[i].spot = nil, nil
     end
     used = 0
+    local level = pinLevel()
+    placedLevel = level or "default"
     for mapID, entries in pairs(ns.byZone) do
         if ns.Zones[mapID] then
             for _, e in ipairs(entries) do
@@ -137,7 +152,7 @@ function ns:RefreshMapPins()
                     local pin = nextPin()
                     pin:Setup(e.book, e.spot, (ns:Status(e.book)), isFocused)
                     local flag = (ns.db.mapPinsContinent or isFocused) and SHOW_WORLD or SHOW_PARENT
-                    HBDPins:AddWorldMapIconMap(ns, pin, e.spot.map, e.spot.x / 100, e.spot.y / 100, flag)
+                    HBDPins:AddWorldMapIconMap(ns, pin, e.spot.map, e.spot.x / 100, e.spot.y / 100, flag, level)
                 end
             end
         end
@@ -148,6 +163,13 @@ ns:On("LOADED", function()
     if not HBDPins then return end
     -- (book icons from the item cache, which may not be filled at load: placed once logged in)
     ns:RegisterEvent("PLAYER_LOGIN", ns.RefreshMapPins)
+    -- OpenMap may set up its map layers after the pins were first placed: placed again as the map
+    -- opens, once the layer they should be on has changed
+    if WorldMapFrame then
+        WorldMapFrame:HookScript("OnShow", function()
+            if placedLevel and placedLevel ~= (pinLevel() or "default") then ns:RefreshMapPins() end
+        end)
+    end
 end)
 ns:On("STATUS", ns.RefreshMapPins)
 ns:On("SETTING", ns.RefreshMapPins)
