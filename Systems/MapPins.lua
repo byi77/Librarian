@@ -63,6 +63,10 @@ end
 
 function PinMixin:Setup(book, spot, status, focused)
     self.book, self.spot, self.status = book, spot, status
+    -- The book's map point on the icon itself (uiMapID, x and y in percent, as Questie's icons carry
+    -- it): OpenMap's view in a fight places an icon from this when it has it, and otherwise from the
+    -- library's world yards, which it converts only roughly (books turned up in the wrong zone).
+    self.UiMapID, self.x, self.y = spot.map, spot.x, spot.y
     self.Icon:SetTexture(C_Item.GetItemIconByID(book.item) or ns.ICON)
     self.Icon:SetDesaturated(status ~= ns.MISSING)
     local c = BORDER[status]

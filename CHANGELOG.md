@@ -10,6 +10,8 @@
   well. Without a map addon nothing changes on the zone and continent maps.
 - With OpenMap the book pins are drawn on its icon layer: on the library's default layer they sat
   under OpenMap's map art and showed only in combat.
+- In combat on OpenMap's map the book pins are placed from their zone coordinates, as out of
+  combat: placed from world coordinates, some showed in the wrong zone (Eastern Plaguelands).
 
 ## 1.3.6
 
