@@ -1,5 +1,15 @@
 # Librarian
 
+## 1.3.6
+
+- Eastern Plaguelands: removed three spots that pointed at empty ground. Forever redrew this
+  zone's map, and these were the old Classic coordinates of places already listed:
+  The Knight and the Lady is only in the burned hut by the lake (47.2, 42.3), Scourge: Undead
+  Menace or Misunderstood? only on the table before the Stratholme bridge (26.5, 15.0), and
+  A Study of the Light only in the chapel at Light's Hope (71.8, 48.2). Thanks for the report.
+- Ataeric: On Arcane Curiosities now shows The Sepulcher as its place, its description, and a
+  second hint (the inn's downstairs corner).
+
 ## 1.3.5
 
 - New fourth reward goal: Greater Friend of the Library for 36 books (level 50), with a choice of
